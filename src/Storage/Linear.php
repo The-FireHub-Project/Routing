@@ -61,26 +61,32 @@ final class Linear implements Storage {
     /**
      * @inheritDoc
      *
+     * Registers the route at the end of the collection while preserving insertion order.
      * @since 1.0.0
      *
      * @uses \FireHub\Routing\Storage\Linear::isFrozen() To determine whether registration is allowed.
-     * @uses \FireHub\Core\Boundary\Routing\Route::pattern() To retrieve the routing pattern.
-     * @uses \FireHub\Core\Boundary\Routing\Pattern::signature() To detect equivalent patterns.
+     * @uses \FireHub\Core\Boundary\Routing\Route::signature() To detect structurally equivalent routes.
+     *
+     * @param TRoute $route <p>
+     * Routing route to register.
+     * </p>
      *
      * @throws \FireHub\Routing\Exception\FrozenStorageException If the storage is frozen.
      * @throws \FireHub\Routing\Exception\DuplicateRouteException If an equivalent route is already registered.
+     *
+     * @return void
      */
     public function add (Route $route):void {
 
         if ($this->isFrozen())
             throw new FrozenStorageException;
 
-        $signature = $route->pattern()->signature();
+        $signature = $route->signature();
 
         foreach ($this->routes as $registered_route)
-            if ($registered_route->pattern()->signature() === $signature)
+            if ($registered_route->signature() === $signature)
                 throw new DuplicateRouteException(
-                    "A route with pattern signature '$signature' is already registered."
+                    "A route with signature '$signature' is already registered."
                 );
 
         $this->routes[] = $route;

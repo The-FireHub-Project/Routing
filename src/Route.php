@@ -124,6 +124,30 @@ final readonly class Route implements RouteContract {
     }
 
     /**
+     * {@inheritDoc}
+     *
+     * <code>
+     * $route = new Route(
+     *     new Exact('cache.clear'),
+     *     ClearCacheHandler::class
+     * );
+     *
+     * $route->signature();
+     *
+     * // 'exact:cache.clear'
+     * </code>
+     *
+     * @since 1.0.0
+     *
+     * @uses \FireHub\Core\Boundary\Routing\Pattern::signature() To retrieve the structural pattern signature.
+     */
+    public function signature ():string {
+
+        return $this->pattern->signature();
+
+    }
+
+    /**
      * ### Gets the route name
      *
      * Returns the route name when configured, or null for unnamed routes.
