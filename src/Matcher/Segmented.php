@@ -132,10 +132,21 @@ final readonly class Segmented implements PatternMatcher {
 
             }
 
-            if ($segment instanceof Wildcard)
+            if ($segment instanceof Wildcard) {
+
                 $value = $this->wildcard($segments, $index);
-            else
+
+                if ($value === '' && !$segment->allowsEmpty())
+                    return null;
+
+            } else {
+
                 $value = $segments[$index]; // @phpstan-ignore offsetAccess.notFound
+
+                if ($value === '')
+                    return null;
+
+            }
 
             $captured = $this->capture(
                 $value,
