@@ -16,7 +16,8 @@ namespace FireHub\Routing;
 use FireHub\Core\Boundary\Routing as RoutingContract;
 use FireHub\Core\Boundary\Routing\ {
     Route\Name,
-    CandidateFilter, MatchResult, NamedRegistry, PatternMatcher, Route, SpecificityComparator, Storage
+    CandidateFilter, FilteredMatcher, Input, MatchResult, MultiMatcher, NamedRegistry, PatternMatcher, Route,
+    SpecificityComparator, Storage
 };
 use FireHub\Core\Boundary\Capability\Freezable;
 use FireHub\Routing\Matcher\Composite;
@@ -46,8 +47,17 @@ use FireHub\Routing\Matcher\Composite;
  *     \FireHub\Core\Boundary\Routing\Input,
  *     \FireHub\Core\Boundary\Routing\MatchResult<TRoute>
  * >
+ * @implements \FireHub\Core\Boundary\Routing\MultiMatcher<
+ *     \FireHub\Core\Boundary\Routing\Input,
+ *     \FireHub\Core\Boundary\Routing\MatchResult<TRoute>
+ * >
+ * @implements \FireHub\Core\Boundary\Routing\FilteredMatcher<
+ *     TRoute,
+ *     \FireHub\Core\Boundary\Routing\Input,
+ *     \FireHub\Core\Boundary\Routing\MatchResult<TRoute>
+ * >
  */
-final readonly class Router implements RoutingContract, Freezable {
+final readonly class Router implements RoutingContract, MultiMatcher, FilteredMatcher, Freezable {
 
     /**
      * ### Composite routing matcher
@@ -139,27 +149,41 @@ final readonly class Router implements RoutingContract, Freezable {
     }
 
     /**
-     * ### Matches routes using additional candidate-filtering criteria
+     * @inheritDoc
      *
-     * Delegates filtered routing input evaluation to the composite routing matcher.
-     *
-     * Only routing candidates accepted by the supplied filtering strategy participate in the matching process.
      * @since 1.0.0
      *
      * @uses \FireHub\Routing\Matcher\Composite::matchFiltered() To identify the most specific accepted route.
-     *
-     * @param \FireHub\Routing\Input $input <p>
-     * Routing input to evaluate.
-     * </p>
-     * @param \FireHub\Core\Boundary\Routing\CandidateFilter<TRoute, \FireHub\Core\Boundary\Routing\Input> $filter <p>
-     * Candidate filtering strategy.
-     * </p>
-     *
-     * @return null|\FireHub\Core\Boundary\Routing\MatchResult<TRoute> Result of a successful routing match.
      */
     public function matchFiltered (Input $input, CandidateFilter $filter):?MatchResult {
 
         return $this->matcher->matchFiltered($input, $filter);
+
+    }
+
+    /**
+     * @inheritDoc
+     * .
+     * @since 1.0.0
+     *
+     * @uses \FireHub\Routing\Matcher\Composite::matchAll() To retrieve successful routing matches.
+     */
+    public function matchAll (mixed $input):iterable {
+
+        return $this->matcher->matchAll($input);
+
+    }
+
+    /**
+     * @inheritDoc
+     *
+     * @since 1.0.0
+     *
+     * @uses \FireHub\Routing\Matcher\Composite::matchAllFiltered() To retrieve successful accepted matches.
+     */
+    public function matchAllFiltered (Input $input, CandidateFilter $filter):iterable {
+
+        return $this->matcher->matchAllFiltered($input, $filter);
 
     }
 

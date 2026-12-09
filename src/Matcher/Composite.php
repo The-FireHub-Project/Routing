@@ -14,7 +14,8 @@
 namespace FireHub\Routing\Matcher;
 
 use FireHub\Core\Boundary\Routing\ {
-    CandidateFilter, Matcher, PatternMatcher, SpecificityComparator, Storage, Input, Route, MatchResult
+    CandidateFilter, FilteredMatcher, MultiMatcher, PatternMatcher, SpecificityComparator, Storage, Input, Route,
+    MatchResult
 };
 use FireHub\Routing\Filter\AcceptAll;
 use FireHub\Runtime;
@@ -37,12 +38,17 @@ use FireHub\Runtime;
  *
  * @template TRoute of \FireHub\Core\Boundary\Routing\Route<\FireHub\Core\Boundary\Routing\Pattern>
  *
- * @implements \FireHub\Core\Boundary\Routing\Matcher<
+ * @implements \FireHub\Core\Boundary\Routing\MultiMatcher<
+ *     \FireHub\Core\Boundary\Routing\Input,
+ *     \FireHub\Core\Boundary\Routing\MatchResult<TRoute>
+ * >
+ * @implements \FireHub\Core\Boundary\Routing\FilteredMatcher<
+ *     TRoute,
  *     \FireHub\Core\Boundary\Routing\Input,
  *     \FireHub\Core\Boundary\Routing\MatchResult<TRoute>
  * >
  */
-final readonly class Composite implements Matcher {
+final readonly class Composite implements MultiMatcher, FilteredMatcher {
 
     /**
      * ### Registered pattern matching strategies
@@ -101,33 +107,49 @@ final readonly class Composite implements Matcher {
     }
 
     /**
-     * ### Matches routing candidates using additional filtering criteria
+     * @inheritDoc
      *
-     * Retrieves potential routing candidates and evaluates only those accepted by the supplied candidate filtering
-     * strategy.
+     * @since 1.0.0
      *
-     * Candidate filtering is performed before pattern matching and parameter conversion.
+     * @uses \FireHub\Routing\Matcher\Composite::matchAllFiltered() To retrieve successful accepted matches.
+     * @uses \FireHub\Routing\Matcher\Composite::isPreferred() To compare successful routing matches.
+     */
+    public function matchFiltered (Input $input, CandidateFilter $filter):?MatchResult {
+
+        $best = null;
+
+        foreach ($this->matchAllFiltered($input, $filter) as $result)
+            if ($best === null || $this->isPreferred($result, $best))
+                $best = $result;
+
+        return $best;
+
+    }
+
+    /**
+     * @inheritDoc
      *
-     * Returns the most specific successful match among accepted routing candidates.
+     * @since 1.0.0
+     *
+     * @uses \FireHub\Routing\Matcher\Composite::matchAllFiltered() To retrieve successful routing matches.
+     * @uses \FireHub\Routing\Filter\AcceptAll To accept every routing candidate.
+     */
+    public function matchAll (mixed $input):iterable {
+
+        return $this->matchAllFiltered($input, new AcceptAll);
+
+    }
+
+    /**
+     * @inheritDoc
+     *
      * @since 1.0.0
      *
      * @uses \FireHub\Core\Boundary\Routing\Storage::candidates() To retrieve potential routing candidates.
      * @uses \FireHub\Core\Boundary\Routing\CandidateFilter::accepts() To determine candidate eligibility.
      * @uses \FireHub\Routing\Matcher\Composite::evaluate() To evaluate accepted routing candidates.
-     * @uses \FireHub\Routing\Matcher\Composite::isPreferred() To compare successful routing matches.
-     *
-     * @param \FireHub\Core\Boundary\Routing\Input $input <p>
-     * Routing input to evaluate.
-     * </p>
-     * @param \FireHub\Core\Boundary\Routing\CandidateFilter<TRoute, \FireHub\Core\Boundary\Routing\Input> $filter <p>
-     * Candidate filtering strategy.
-     * </p>
-     *
-     * @return null|\FireHub\Core\Boundary\Routing\MatchResult<TRoute> Most specific successful routing match.
      */
-    public function matchFiltered (Input $input, CandidateFilter $filter):?MatchResult {
-
-        $best = null;
+    public function matchAllFiltered (Input $input, CandidateFilter $filter):iterable {
 
         foreach ($this->storage->candidates($input) as $route) {
 
@@ -136,15 +158,10 @@ final readonly class Composite implements Matcher {
 
             $result = $this->evaluate($route, $input);
 
-            if ($result === null)
-                continue;
-
-            if ($best === null || $this->isPreferred($result, $best))
-                $best = $result;
+            if ($result !== null)
+                yield $result;
 
         }
-
-        return $best;
 
     }
 
