@@ -37,14 +37,15 @@ use FireHub\Runtime;
  * @since 1.0.0
  *
  * @template TRoute of \FireHub\Core\Boundary\Routing\Route<\FireHub\Core\Boundary\Routing\Pattern>
+ * @template TInput of \FireHub\Core\Boundary\Routing\Input
  *
  * @implements \FireHub\Core\Boundary\Routing\MultiMatcher<
- *     \FireHub\Core\Boundary\Routing\Input,
+ *     TInput,
  *     \FireHub\Core\Boundary\Routing\MatchResult<TRoute>
  * >
  * @implements \FireHub\Core\Boundary\Routing\FilteredMatcher<
  *     TRoute,
- *     \FireHub\Core\Boundary\Routing\Input,
+ *     TInput,
  *     \FireHub\Core\Boundary\Routing\MatchResult<TRoute>
  * >
  */
@@ -64,8 +65,8 @@ final readonly class Composite implements MultiMatcher, FilteredMatcher {
      *
      * @uses \FireHub\Runtime\Arr\Access::values() To normalize matching strategy indexes.
      *
-     * @param \FireHub\Core\Boundary\Routing\Storage<TRoute, \FireHub\Core\Boundary\Routing\Input> $storage <p>
-     * Routing candidate storage.
+     * @param \FireHub\Core\Boundary\Routing\Storage<TRoute, TInput> $storage <p>
+     * Routing storage strategy.
      * </p>
      * @param \FireHub\Core\Boundary\Routing\SpecificityComparator $specificity <p>
      * Routing pattern specificity comparison strategy.
@@ -93,12 +94,6 @@ final readonly class Composite implements MultiMatcher, FilteredMatcher {
      *
      * @uses \FireHub\Routing\Matcher\Composite::matchFiltered() To evaluate routing candidates.
      * @uses \FireHub\Routing\Filter\AcceptAll To accept every routing candidate.
-     *
-     * @param \FireHub\Core\Boundary\Routing\Input $input <p>
-     * Routing input to evaluate.
-     * </p>
-     *
-     * @return null|\FireHub\Core\Boundary\Routing\MatchResult<TRoute> Most specific successful routing match.
      */
     public function match (mixed $input):?MatchResult {
 

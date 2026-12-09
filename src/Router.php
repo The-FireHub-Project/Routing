@@ -41,19 +41,20 @@ use FireHub\Routing\Matcher\Composite;
  * @since 1.0.0
  *
  * @template TRoute of \FireHub\Core\Boundary\Routing\Route<\FireHub\Core\Boundary\Routing\Pattern>
+ * @template TInput of \FireHub\Core\Boundary\Routing\Input
  *
  * @implements \FireHub\Core\Boundary\Routing<
  *     TRoute,
- *     \FireHub\Core\Boundary\Routing\Input,
+ *     TInput,
  *     \FireHub\Core\Boundary\Routing\MatchResult<TRoute>
  * >
  * @implements \FireHub\Core\Boundary\Routing\MultiMatcher<
- *     \FireHub\Core\Boundary\Routing\Input,
+ *     TInput,
  *     \FireHub\Core\Boundary\Routing\MatchResult<TRoute>
  * >
  * @implements \FireHub\Core\Boundary\Routing\FilteredMatcher<
  *     TRoute,
- *     \FireHub\Core\Boundary\Routing\Input,
+ *     TInput,
  *     \FireHub\Core\Boundary\Routing\MatchResult<TRoute>
  * >
  */
@@ -63,7 +64,7 @@ final readonly class Router implements RoutingContract, MultiMatcher, FilteredMa
      * ### Composite routing matcher
      * @since 1.0.0
      *
-     * @var \FireHub\Routing\Matcher\Composite<TRoute>
+     * @var \FireHub\Routing\Matcher\Composite<TRoute, TInput>
      */
     private Composite $matcher;
 
@@ -71,7 +72,7 @@ final readonly class Router implements RoutingContract, MultiMatcher, FilteredMa
      * ### Constructor
      * @since 1.0.0
      *
-     * @param \FireHub\Core\Boundary\Routing\Storage<TRoute, \FireHub\Core\Boundary\Routing\Input> $storage <p>
+     * @param \FireHub\Core\Boundary\Routing\Storage<TRoute, TInput> $storage <p>
      * Routing storage strategy.
      * </p>
      * @param \FireHub\Core\Boundary\Routing\SpecificityComparator $specificity <p>
@@ -135,12 +136,6 @@ final readonly class Router implements RoutingContract, MultiMatcher, FilteredMa
      * @since 1.0.0
      *
      * @uses \FireHub\Routing\Matcher\Composite::match() To identify the most specific matching route.
-     *
-     * @param \FireHub\Core\Boundary\Routing\Input $input <p>
-     * Routing input to evaluate.
-     * </p>
-     *
-     * @return null|\FireHub\Core\Boundary\Routing\MatchResult<TRoute> Result of a successful routing match.
      */
     public function match (mixed $input):?MatchResult {
 
