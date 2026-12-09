@@ -15,7 +15,8 @@ namespace FireHub\Routing;
 
 use FireHub\Core\Boundary\Routing as RoutingContract;
 use FireHub\Core\Boundary\Routing\ {
-    Storage, Route, PatternMatcher, SpecificityComparator, MatchResult, NamedRegistry, Route\Name
+    Route\Name,
+    CandidateFilter, MatchResult, NamedRegistry, PatternMatcher, Route, SpecificityComparator, Storage
 };
 use FireHub\Core\Boundary\Capability\Freezable;
 use FireHub\Routing\Matcher\Composite;
@@ -134,6 +135,31 @@ final readonly class Router implements RoutingContract, Freezable {
     public function match (mixed $input):?MatchResult {
 
         return $this->matcher->match($input);
+
+    }
+
+    /**
+     * ### Matches routes using additional candidate-filtering criteria
+     *
+     * Delegates filtered routing input evaluation to the composite routing matcher.
+     *
+     * Only routing candidates accepted by the supplied filtering strategy participate in the matching process.
+     * @since 1.0.0
+     *
+     * @uses \FireHub\Routing\Matcher\Composite::matchFiltered() To identify the most specific accepted route.
+     *
+     * @param \FireHub\Routing\Input $input <p>
+     * Routing input to evaluate.
+     * </p>
+     * @param \FireHub\Core\Boundary\Routing\CandidateFilter<TRoute, \FireHub\Core\Boundary\Routing\Input> $filter <p>
+     * Candidate filtering strategy.
+     * </p>
+     *
+     * @return null|\FireHub\Core\Boundary\Routing\MatchResult<TRoute> Result of a successful routing match.
+     */
+    public function matchFiltered (Input $input, CandidateFilter $filter):?MatchResult {
+
+        return $this->matcher->matchFiltered($input, $filter);
 
     }
 

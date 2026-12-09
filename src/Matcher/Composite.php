@@ -14,9 +14,9 @@
 namespace FireHub\Routing\Matcher;
 
 use FireHub\Core\Boundary\Routing\ {
-    Matcher, PatternMatcher, SpecificityComparator,
-    Storage, Input, Route, MatchResult
+    CandidateFilter, Matcher, PatternMatcher, SpecificityComparator, Storage, Input, Route, MatchResult
 };
+use FireHub\Routing\Filter\AcceptAll;
 use FireHub\Runtime;
 
 /**
@@ -85,9 +85,8 @@ final readonly class Composite implements Matcher {
      *
      * @since 1.0.0
      *
-     * @uses \FireHub\Core\Boundary\Routing\Storage::candidates() To retrieve potential routing candidates.
-     * @uses \FireHub\Routing\Matcher\Composite::evaluate() To evaluate individual routing candidates.
-     * @uses \FireHub\Routing\Matcher\Composite::isPreferred() To compare successful routing matches.
+     * @uses \FireHub\Routing\Matcher\Composite::matchFiltered() To evaluate routing candidates.
+     * @uses \FireHub\Routing\Filter\AcceptAll To accept every routing candidate.
      *
      * @param \FireHub\Core\Boundary\Routing\Input $input <p>
      * Routing input to evaluate.
@@ -97,9 +96,43 @@ final readonly class Composite implements Matcher {
      */
     public function match (mixed $input):?MatchResult {
 
+        return $this->matchFiltered($input, new AcceptAll);
+
+    }
+
+    /**
+     * ### Matches routing candidates using additional filtering criteria
+     *
+     * Retrieves potential routing candidates and evaluates only those accepted by the supplied candidate filtering
+     * strategy.
+     *
+     * Candidate filtering is performed before pattern matching and parameter conversion.
+     *
+     * Returns the most specific successful match among accepted routing candidates.
+     * @since 1.0.0
+     *
+     * @uses \FireHub\Core\Boundary\Routing\Storage::candidates() To retrieve potential routing candidates.
+     * @uses \FireHub\Core\Boundary\Routing\CandidateFilter::accepts() To determine candidate eligibility.
+     * @uses \FireHub\Routing\Matcher\Composite::evaluate() To evaluate accepted routing candidates.
+     * @uses \FireHub\Routing\Matcher\Composite::isPreferred() To compare successful routing matches.
+     *
+     * @param \FireHub\Core\Boundary\Routing\Input $input <p>
+     * Routing input to evaluate.
+     * </p>
+     * @param \FireHub\Core\Boundary\Routing\CandidateFilter<TRoute, \FireHub\Core\Boundary\Routing\Input> $filter <p>
+     * Candidate filtering strategy.
+     * </p>
+     *
+     * @return null|\FireHub\Core\Boundary\Routing\MatchResult<TRoute> Most specific successful routing match.
+     */
+    public function matchFiltered (Input $input, CandidateFilter $filter):?MatchResult {
+
         $best = null;
 
         foreach ($this->storage->candidates($input) as $route) {
+
+            if (!$filter->accepts($route, $input))
+                continue;
 
             $result = $this->evaluate($route, $input);
 
