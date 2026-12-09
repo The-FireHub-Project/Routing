@@ -14,10 +14,10 @@
 namespace FireHub\Routing\Storage;
 
 use FireHub\Core\Boundary\Routing\ {
-    Storage, Route
+    Storage, Route, NamedRoute, NamedRegistry, Route\Name
 };
 use FireHub\Routing\Exception\ {
-    DuplicateRouteException, FrozenStorageException
+    DuplicateRouteException, DuplicateRouteNameException, FrozenStorageException
 };
 
 /**
@@ -28,7 +28,9 @@ use FireHub\Routing\Exception\ {
  * Linear storage preserves route registration order and does not perform input-specific indexing or candidate
  * filtering.
  *
- * Routes with equivalent structural pattern signatures cannot be registered more than once.
+ * Routes with equivalent structural route signatures or identical symbolic names cannot be registered more than once.
+ *
+ * Named routes are retrieved through sequential traversal of the registered routing collection.
  *
  * The storage may be frozen to prevent further route registration.
  *
@@ -39,8 +41,9 @@ use FireHub\Routing\Exception\ {
  * @template TRoute of \FireHub\Core\Boundary\Routing\Route<\FireHub\Core\Boundary\Routing\Pattern>
  *
  * @implements \FireHub\Core\Boundary\Routing\Storage<TRoute, mixed>
+ * @implements \FireHub\Core\Boundary\Routing\NamedRegistry<TRoute>
  */
-final class Linear implements Storage {
+final class Linear implements Storage, NamedRegistry {
 
     /**
      * ### Registered routing routes
@@ -61,11 +64,12 @@ final class Linear implements Storage {
     /**
      * @inheritDoc
      *
-     * Registers the route at the end of the collection while preserving insertion order.
      * @since 1.0.0
      *
      * @uses \FireHub\Routing\Storage\Linear::isFrozen() To determine whether registration is allowed.
      * @uses \FireHub\Core\Boundary\Routing\Route::signature() To detect structurally equivalent routes.
+     * @uses \FireHub\Core\Boundary\Routing\NamedRoute::name() To retrieve the symbolic route name.
+     * @uses \FireHub\Core\Boundary\Routing\Route\Name::value() To compare symbolic route names.
      *
      * @param TRoute $route <p>
      * Routing route to register.
@@ -73,6 +77,7 @@ final class Linear implements Storage {
      *
      * @throws \FireHub\Routing\Exception\FrozenStorageException If the storage is frozen.
      * @throws \FireHub\Routing\Exception\DuplicateRouteException If an equivalent route is already registered.
+     * @throws \FireHub\Routing\Exception\DuplicateRouteNameException If the route name is already registered.
      *
      * @return void
      */
@@ -83,13 +88,58 @@ final class Linear implements Storage {
 
         $signature = $route->signature();
 
-        foreach ($this->routes as $registered_route)
+        $name = $route instanceof NamedRoute
+            ? $route->name()?->value()
+            : null;
+
+        foreach ($this->routes as $registered_route) {
+
             if ($registered_route->signature() === $signature)
                 throw new DuplicateRouteException(
                     "A route with signature '$signature' is already registered."
                 );
 
+            if (
+                $name !== null
+                && $registered_route instanceof NamedRoute
+                && $registered_route->name()?->value() === $name
+            )
+                throw new DuplicateRouteNameException(
+                    "A route with name '$name' is already registered."
+                );
+
+        }
+
         $this->routes[] = $route;
+
+    }
+
+    /**
+     * @inheritDoc
+     *
+     * @since 1.0.0
+     *
+     * @uses \FireHub\Core\Boundary\Routing\NamedRoute::name() To retrieve registered route names.
+     * @uses \FireHub\Core\Boundary\Routing\Route\Name::value() To compare symbolic route names.
+     *
+     * @param \FireHub\Core\Boundary\Routing\Route\Name $name <p>
+     * Symbolic route name.
+     * </p>
+     *
+     * @return null|TRoute Registered route associated with the specified name.
+     */
+    public function findByName (Name $name):?Route {
+
+        $value = $name->value();
+
+        foreach ($this->routes as $route)
+            if (
+                $route instanceof NamedRoute
+                && $route->name()?->value() === $value
+            )
+                return $route;
+
+        return null;
 
     }
 
