@@ -20,7 +20,7 @@ use FireHub\Foundation\DataStructure\ {
     Factory\MapFactory, Map as MapDS
 };
 use FireHub\Routing\Pattern\ {
-    Exact, Segmented
+    Exact, Segmented, Signature
 };
 use FireHub\Routing\Exception\ {
     DuplicateRouteException, DuplicateRouteNameException, FrozenStorageException
@@ -204,7 +204,7 @@ final class Map implements Storage, NamedRegistry {
      * @uses \FireHub\Core\Boundary\Routing\Input::segments() To retrieve the segmented input representation.
      * @uses \FireHub\Runtime\Arr\Inspection::count() To determine the number of input segments.
      * @uses \FireHub\Routing\Storage\Map::bucket() To retrieve indexed route candidates.
-     * @uses \FireHub\Routing\Storage\Map::staticSignature() To identify static segmented candidates.
+     * @uses \FireHub\Routing\Pattern\Signature::fromLiterals() To identify static segmented candidates.
      *
      * @param \FireHub\Core\Boundary\Routing\Input $input <p>
      * Routing input.
@@ -225,7 +225,7 @@ final class Map implements Storage, NamedRegistry {
 
             yield from $this->bucket(
                 $this->static_routes,
-                $this->staticSignature($segments)
+                Signature::fromLiterals($segments)
             );
 
             $segment_count = Runtime\Arr\Inspection::count($segments);
@@ -436,29 +436,6 @@ final class Map implements Storage, NamedRegistry {
         return $routes->isSome()
             ? $routes->value()
             : [];
-
-    }
-
-    /**
-     * ### Builds a static segmented pattern signature
-     *
-     * Encodes input segments using the structural signature format of literal segmented patterns.
-     * @since 1.0.0
-     *
-     * @param list<string> $segments <p>
-     * Routing input segments.
-     * </p>
-     *
-     * @return non-empty-string Static segmented pattern signature.
-     */
-    private function staticSignature (array $segments):string {
-
-        $signature = 'segmented:';
-
-        foreach ($segments as $segment)
-            $signature .= 'L' . strlen($segment) . ':' . $segment;
-
-        return $signature;
 
     }
 

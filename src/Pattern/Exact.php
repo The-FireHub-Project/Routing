@@ -74,8 +74,6 @@ final readonly class Exact extends ValueObject implements Pattern {
     /**
      * {@inheritDoc}
      *
-     * The signature includes a pattern type prefix to distinguish exact patterns from other pattern types.
-     *
      * <code>
      * $pattern = new Exact('cache.clear');
      *
@@ -85,10 +83,12 @@ final readonly class Exact extends ValueObject implements Pattern {
      * </code>
      *
      * @since 1.0.0
+     *
+     * @uses \FireHub\Routing\Pattern\Signature::fromExact() To generate the exact pattern signature.
      */
     public function signature ():string {
 
-        return 'exact:' . $this->value;
+        return Signature::fromExact($this->value);
 
     }
 

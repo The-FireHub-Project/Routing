@@ -95,6 +95,7 @@ final readonly class Segmented implements Pattern {
      * ### Constructor
      * @since 1.0.0
      *
+     * @uses \FireHub\Routing\Pattern\Signature::fromSegments() To generate the signature.
      * @uses \FireHub\Routing\Pattern\Segment\Literal::value() To retrieve literal segment values.
      * @uses \FireHub\Routing\Pattern\Segment\Parameter::name() To retrieve parameter names.
      * @uses \FireHub\Routing\Pattern\Segment\Wildcard::name() To retrieve wildcard parameter names.
@@ -116,22 +117,15 @@ final readonly class Segmented implements Pattern {
     public function __construct (Literal|Parameter|Wildcard ...$segments) {
 
         $segments = Runtime\Arr\Access::values($segments);
+
         $parameters = [];
         $wildcard = null;
         $minimum_segments = Runtime\Arr\Inspection::count($segments);
-        $signature = 'segmented:';
 
         foreach ($segments as $index => $segment) {
 
-            if ($segment instanceof Literal) {
-
-                $value = $segment->value();
-
-                $signature .= 'L' . Runtime\Str\SB\Inspection::length($value) . ':' . $value;
-
+            if ($segment instanceof Literal)
                 continue;
-
-            }
 
             $name = $segment->name()->value();
 
@@ -151,15 +145,10 @@ final readonly class Segmented implements Pattern {
 
                 $wildcard = $segment;
 
-                if ($segment->allowsEmpty()) {
-
+                if ($segment->allowsEmpty())
                     --$minimum_segments;
 
-                    $signature .= 'W0;';
-
-                } else $signature .= 'W1;';
-
-            } else $signature .= 'P;';
+            }
 
         }
 
@@ -168,7 +157,7 @@ final readonly class Segmented implements Pattern {
         $this->wildcard = $wildcard;
         /** @var non-negative-int $minimum_segments */
         $this->minimum_segments = $minimum_segments;
-        $this->signature = $signature;
+        $this->signature = Signature::fromSegments($segments);
 
     }
 
