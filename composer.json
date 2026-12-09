@@ -59,7 +59,7 @@
   },
   "extra": {
     "firehub": {
-      "layer": "routing",
+      "layer": "runtime",
       "edition": "standard",
       "role": "execution",
       "criticality": "high",
