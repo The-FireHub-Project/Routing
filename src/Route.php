@@ -14,7 +14,7 @@
 namespace FireHub\Routing;
 
 use FireHub\Core\Boundary\Routing\ {
-    Route as RouteContract, Pattern
+    NamedRoute, Pattern
 };
 use FireHub\Routing\Route\Name;
 use Closure;
@@ -43,7 +43,7 @@ use Closure;
  *
  * @template-covariant TPattern of \FireHub\Core\Boundary\Routing\Pattern
  *
- * @implements \FireHub\Core\Boundary\Routing\Route<TPattern>
+ * @implements \FireHub\Core\Boundary\Routing\NamedRoute<TPattern>
  *
  * @phpstan-type RouteHandler (
  *     Closure
@@ -51,7 +51,7 @@ use Closure;
  *     | array{class-string, non-empty-string}
  * )
  */
-final readonly class Route implements RouteContract {
+final readonly class Route implements NamedRoute {
 
     /**
      * ### Constructor

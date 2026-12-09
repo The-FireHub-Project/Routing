@@ -13,6 +13,7 @@
 
 namespace FireHub\Routing\Route;
 
+use FireHub\Core\Boundary\Routing\Route\Name as NameContract;
 use FireHub\Core\Type\ValueObject;
 use FireHub\Routing\Exception\InvalidRouteNameException;
 use FireHub\Runtime;
@@ -41,7 +42,7 @@ use FireHub\Runtime;
  *
  * @extends \FireHub\Core\Type\ValueObject<non-empty-string>
  */
-final readonly class Name extends ValueObject {
+final readonly class Name extends ValueObject implements NameContract {
 
     /**
      * ### Constructor
