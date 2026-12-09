@@ -22,6 +22,10 @@
   /></a>
 </h1>
 
+[![PHPStan](https://github.com/The-FireHub-Project/Routing/actions/workflows/PHPStan.yml/badge.svg?branch=develop)](https://github.com/The-FireHub-Project/Routing/actions/workflows/PHPStan.yml)
+[![PHPUnit](https://github.com/The-FireHub-Project/Routing/actions/workflows/PHPUnit.yml/badge.svg?branch=develop)](https://github.com/The-FireHub-Project/Routing/actions/workflows/PHPUnit.yml)
+[![Codecov](https://codecov.io/gh/The-FireHub-Project/Routing/branch/develop/graph/badge.svg?token=XW2YEONF51)](https://app.codecov.io/gh/The-FireHub-Project/Routing/tree/develop)
+
 <p>
   <a href="https://github.com/The-FireHub-Project/Routing">
     <img
@@ -73,73 +77,47 @@ This repository serves as the shared routing execution layer for FireHub adapter
 
 ---
 
-## <img src="https://raw.githubusercontent.com/The-FireHub-Project/the-firehub-project.github.io/master/resources/graphics/icons/firehub.svg" width="15" alt="FireHub Icon"> Repository Purpose
+## <img src="https://raw.githubusercontent.com/The-FireHub-Project/the-firehub-project.github.io/master/resources/graphics/icons/firehub.svg" width="15" alt="FireHub Icon"> Development Branch
 
-FireHub Routing is the transport-independent routing execution component of the FireHub ecosystem.
+⚠️ **This is the `develop` branch**
 
-Built on the contracts provided by FireHub Core, it supplies the mechanisms required to register route definitions, evaluate routing patterns, resolve matching routes, and extract and convert routing parameters.
+- Unstable
+- APIs may change without notice
+- Not intended for production use
 
-The purpose of this repository is to centralize reusable routing responsibilities while preserving separation of concerns between route registration, storage, pattern evaluation, matching strategies, and transport-specific execution.
+## <img src="https://raw.githubusercontent.com/The-FireHub-Project/the-firehub-project.github.io/master/resources/graphics/icons/firehub.svg" width="15" alt="FireHub Icon"> Branch Purpose
 
-The Routing architecture is designed to support:
+The `develop` branch is the **primary integration branch** for all ongoing development.
 
-* Transport-independent route registration and resolution
-* Exact, segmented, and extensible routing patterns
-* Route parameter extraction and type conversion
-* Extensible parameter constraints and validation mechanisms
-* Interchangeable route storage implementations
-* Efficient route indexing and candidate retrieval
-* Configurable route matching and prioritization strategies
-* Deterministic route resolution
-* Route storage freezing and registration lifecycle management
-* Reusable routing mechanisms across different adapters and execution environments
-* Extensible routing infrastructure and optimization strategies
+It serves as the staging area where:
+- Feature branches are merged
+- Bug fixes are integrated
+- Experimental work is stabilized
+- Code is prepared for upcoming releases
 
-FireHub Routing follows the architectural principles of The FireHub Project by separating routing execution from transport-specific infrastructure, application execution, business logic, and domain responsibilities.
+All **release branches** are created **from `develop`**.
 
-Routing does not control kernel bootstrapping, application lifecycle transitions, dependency resolution, middleware execution, or handler invocation. Instead, it provides the mechanisms required to identify matching routes and expose routing results to the components responsible for subsequent execution.
+## Stability Guarantee
 
-## <img src="https://raw.githubusercontent.com/The-FireHub-Project/the-firehub-project.github.io/master/resources/graphics/icons/firehub.svg" width="15" alt="FireHub Icon"> Security
+❌ No backward compatibility guarantee  
+❌ APIs may change without notice  
+❌ Behavior may be incomplete or inconsistent  
+❌ Breaking changes are expected
 
-For security reporting and guidelines, please refer to our [SECURITY.md](https://github.com/The-FireHub-Project/.github/blob/master/.github/SECURITY.md) file.
+This branch is intended **only for contributors and advanced testers**.
 
-## <img src="https://raw.githubusercontent.com/The-FireHub-Project/the-firehub-project.github.io/master/resources/graphics/icons/firehub.svg" width="15" alt="FireHub Icon"> Community
+## <img src="https://raw.githubusercontent.com/The-FireHub-Project/the-firehub-project.github.io/master/resources/graphics/icons/firehub.svg" width="15" alt="FireHub Icon"> Composer Usage (Not Recommended)
 
-![GitHub watchers](https://img.shields.io/github/watchers/The-FireHub-Project/Routing?style=social)
-![GitHub Repo stars](https://img.shields.io/github/stars/The-FireHub-Project/Routing?style=social)
-![GitHub forks](https://img.shields.io/github/forks/The-FireHub-Project/Routing?style=social)
+For internal testing only:
 
-- Be sure to review the [Code of Conduct](https://github.com/The-FireHub-Project/.github/blob/master/.github/CODE_OF_CONDUCT.md).
-- Read a [Contributing](https://github.com/The-FireHub-Project/.github/blob/master/.github/CONTRIBUTING.md) file to see how you can contribute to this project.
-- Read our [Security policy](https://github.com/The-FireHub-Project/.github/blob/master/.github/SECURITY.md) file to see how you can report a vulnerability.
-- Review the project [Governance model](https://github.com/The-FireHub-Project/.github/blob/master/.github/GOVERNANCE.md), including roles, decision-making, RFC process, and releases.
-
-## <img src="https://raw.githubusercontent.com/The-FireHub-Project/the-firehub-project.github.io/master/resources/graphics/icons/firehub.svg" width="15" alt="FireHub Icon"> Support
-
-<p>
-  <a href="https://github.com/The-FireHub-Project/Routing/issues?q=is%3Aissue%20state%3Aopen">
-    <img
-      src="https://img.shields.io/github/issues/The-FireHub-Project/Routing?style=flat&logo=github&logoColor=959da5&label=in%20progress%20issues&labelColor=31373e"
-      alt="GitHub in-progress issues"
-  /></a>
-  <a href="https://github.com/The-FireHub-Project/Routing/issues?q=is%3Aissue">
-    <img
-      src="https://img.shields.io/github/issues-search?query=repo%3AThe-FireHub-Project%Foundaton&style=flat&logo=github&logoColor=959da5&label=total%20issues&labelColor=31373e"
-      alt="GitHub total issues"
-  /></a>
-  <a href="https://github.com/The-FireHub-Project/Routing/issues?q=is%3Apr%20is%3Aopen">
-    <img
-      src="https://img.shields.io/github/issues-pr/The-FireHub-Project/Routing?style=flat&logo=github&logoColor=959da5&labelColor=31373e"
-      alt="GitHub opened pull requests"
-  /></a>
-</p>
-
-For help with FireHub products, please refer to the following resources:
-
-- **General questions & discussions**: [GitHub Discussions](https://github.com/orgs/The-FireHub-Project/discussions)
-- **Bug reports & issues**: [Support](https://github.com/The-FireHub-Project/Routing/issues)
-- **Documentation & guides**: [FireHub Docs](https://the-firehub-project.github.io)
-- **Commercial support** (Pro/Enterprise): contact your account manager
+```json
+{
+  "require": {
+    "the-firehub-project/routing": "dev-develop"
+  }
+}
+```
+⚠️ Never use dev-develop in production.
 
 ## <img src="https://raw.githubusercontent.com/The-FireHub-Project/the-firehub-project.github.io/master/resources/graphics/icons/firehub.svg" width="15" alt="FireHub Icon"> Authors and Contributors
 
